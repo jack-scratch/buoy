@@ -16,6 +16,12 @@ class Shad {
 				ext = "fs";
 
 				break;
+
+			case 2:
+				type = gl.GEOMETRY_SHADER;
+				ext = "gs";
+
+				break;
 		}
 
 		const buff = Fs.rd(Fs.resPath + "/shad/" + name + "." + ext);
@@ -40,6 +46,40 @@ class Prog {
 		let shadFrag = new Shad(nameFrag, 1);
 
 		gl.attachShader(this.id, shadVtx.id);
+		gl.attachShader(this.id, shadFrag.id);
+
+		gl.linkProgram(this.id);
+		if (!gl.getProgramParameter(this.id, gl.LINK_STATUS)) {
+			console.error("Error linking program", gl.getProgramInfoLog(this.id));
+		}
+
+		gl.validateProgram(this.id);
+		if (!gl.getProgramParameter(this.id, gl.VALIDATE_STATUS)) {
+			console.error("Error validating program", gl.getProgramInfoLog(this.id));
+		}
+	}
+
+	use() {
+		gl.useProgram(this.id);
+	}
+
+	unUse() {
+		gl.useProgram(null);
+	}
+}
+
+class ProgGeom {
+	id;
+
+	constructor(nameVtx, nameGeom, nameFrag) {
+		this.id = gl.createProgram();
+
+		let shadVtx = new Shad(nameVtx, 0);
+		let shadGeom = new Shad(nameGeom, 2);
+		let shadFrag = new Shad(nameFrag, 1);
+
+		gl.attachShader(this.id, shadVtx.id);
+		gl.attachShader(this.id, shadGeom.id);
 		gl.attachShader(this.id, shadFrag.id);
 
 		gl.linkProgram(this.id);
